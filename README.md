@@ -1,4 +1,4 @@
-﻿# Visualizador de Modelos 3D
+# Visualizador de Modelos 3D
 
 Se deberá implementar en Python un visualizador de modelos 3D. El modelo 3D de prueba será una botella de agua de uso diario.
 
@@ -7,24 +7,28 @@ Se deberá implementar en Python un visualizador de modelos 3D. El modelo 3D de 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe src/main.py
 ```
 
-Para otro OBJ: `.\.venv\Scripts\python.exe main.py "ruta/modelo.obj"`.
-Para regenerar la botella: `.\.venv\Scripts\python.exe generate_bottle.py`.
-Para verificar: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`.
+Para otro OBJ: `.\.venv\Scripts\python.exe src/main.py "ruta/modelo.obj"`.
+Para regenerar la botella: `.\.venv\Scripts\python.exe src/generate_bottle.py`.
+Para verificar: `.\.venv\Scripts\python.exe -m unittest discover -s src/tests -v`.
 
 Botones o teclas 1–5 seleccionan el modo. Espacio pausa/reanuda, L activa/desactiva iluminación, R reinicia y Escape sale. Los modos son alternativas mutuamente excluyentes. Wireframe muestra también aristas traseras.
 
+## Organización
+
+El código y las pruebas se encuentran en `src/`. Los modelos permanecen en `models/`; el README y `requirements.txt` están en la raíz. Ejecuta los comandos desde la raíz del proyecto.
+
 ## Archivos, en orden de estudio
 
-1. `math3d.py`: normalización, rotaciones, vista, perspectiva y transformación de normales.
-2. `obj_loader.py`: lectura OBJ, triangulación en abanico y normales suaves de respaldo.
-3. `lighting/common.py`, `lambert.py`, `gouraud.py`, `phong.py`, `blinn_phong.py`: material y modelos.
-4. `animation.py`: 120 matrices de pose.
-5. `renderer.py`: recorte, rasterización, interpolación y profundidad.
-6. `generate_bottle.py`: superficie de revolución cerrada; genera `models/botella.obj`.
-7. `main.py`: interfaz y eventos, independiente del cálculo 3D.
+1. `src/math3d.py`: normalización, rotaciones, vista, perspectiva y transformación de normales.
+2. `src/obj_loader.py`: lectura OBJ, triangulación en abanico y normales suaves de respaldo.
+3. `src/lighting/common.py`, `lambert.py`, `gouraud.py`, `phong.py`, `blinn_phong.py`: material y modelos.
+4. `src/animation.py`: 120 matrices de pose.
+5. `src/renderer.py`: recorte, rasterización, interpolación y profundidad.
+6. `src/generate_bottle.py`: superficie de revolución cerrada; genera `models/botella.obj`.
+7. `src/main.py`: interfaz y eventos, independiente del cálculo 3D.
 
 ## Pipeline para la presentación
 

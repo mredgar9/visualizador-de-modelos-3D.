@@ -11,13 +11,13 @@ from animation import pose
 
 def main():
     parser=argparse.ArgumentParser(description='Visualizador 3D por software')
-    parser.add_argument('model',nargs='?',type=Path,default=Path(__file__).parent/'models'/'botella.obj')
+    parser.add_argument('model',nargs='?',type=Path,default=Path(__file__).resolve().parent.parent/'models'/'botella.obj')
     args=parser.parse_args()
     try:
         mesh=load_obj(args.model)
     except (OSError,ValueError) as exc:
         print(f'No se pudo cargar el modelo: {exc}. Usando botella de respaldo.')
-        mesh=load_obj(generate(Path(__file__).parent/'models'/'botella_respaldo.obj'))
+        mesh=load_obj(generate(Path(__file__).resolve().parent.parent/'models'/'botella_respaldo.obj'))
     pygame.init()
     screen=pygame.display.set_mode((900,600))
     pygame.display.set_caption('Botella 3D | Renderizado por software')
