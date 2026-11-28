@@ -30,6 +30,8 @@ def draw_information(screen, font, heading_font, back_button, close_button):
         ('Semestre 2027-1', font, 338),
         ('Grupo 5', font, 371),
         ('Integrantes:', font, 404),
+        ('Edgar Mendoza Rebollar', font, 437),
+        ('Jose Eduardo Martinez Garcia', font, 470),
     ]
     for label, text_font, y in sections:
         screen.blit(text_font.render(label, True, foreground), (40, y))
