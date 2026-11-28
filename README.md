@@ -2,7 +2,11 @@
 
 Se deberá implementar en Python un visualizador de modelos 3D. El modelo 3D de prueba será una botella de agua de uso diario.
 
-## Instalación y ejecución (PowerShell)
+## Instalación y ejecución
+
+El visualizador puede ejecutarse en Windows, Linux y macOS. Usa Python 3.12 para seguir estos pasos. Ejecuta los comandos desde la raíz del repositorio, donde están `requirements.txt` y `src/`, en una sesión gráfica que permita a Pygame abrir una ventana.
+
+### Windows (PowerShell)
 
 ```powershell
 python -m venv .venv
@@ -13,6 +17,29 @@ python -m venv .venv
 Para otro OBJ: `.\.venv\Scripts\python.exe src/main.py "ruta/modelo.obj"`.
 Para regenerar la botella: `.\.venv\Scripts\python.exe src/generate_bottle.py`.
 Para verificar: `.\.venv\Scripts\python.exe -m unittest discover -s src/tests -v`.
+
+### Linux y macOS (terminal)
+
+```bash
+python3.12 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
+./.venv/bin/python src/main.py
+```
+
+Para abrir otro OBJ:
+
+```bash
+./.venv/bin/python src/main.py "ruta/modelo.obj"
+```
+
+Para regenerar la botella y ejecutar las pruebas:
+
+```bash
+./.venv/bin/python src/generate_bottle.py
+./.venv/bin/python -m unittest discover -s src/tests -v
+```
+
+## Controles
 
 Botones o teclas 1–5 seleccionan el modo. Espacio pausa/reanuda, L activa/desactiva iluminación, R reinicia y Escape sale. Los modos son alternativas mutuamente excluyentes. Wireframe muestra también aristas traseras.
 
