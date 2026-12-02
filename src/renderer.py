@@ -1,5 +1,9 @@
 """Renderizador por software: recorte homog?neo, profundidad e interpolaci?n."""
+from collections import OrderedDict
+import zlib
+
 import numpy as np
+from raster_batch import draw
 from math3d import transform_points, transform_normals, normalize
 from lighting import lambert, phong, blinn_phong, gouraud
 MODES = ['Wireframe','Lambert','Gouraud','Phong','Blinn-Phong']
@@ -21,15 +25,47 @@ def clip_polygon(data):
     return polygon
 
 class Renderer:
-    def __init__(self,width=640,height=480):
+    def __init__(self,width=640,height=480, cache_bytes=0):
         self.width,self.height=width,height
+        self.cache_bytes = cache_bytes
+        self._frames = OrderedDict()
+        self._bytes_used = 0
+        self._mesh = None
 
     def render(self,mesh,model,view,projection,mode='Phong',lit=True):
+        # Activar la cach? solo cuando la malla no se modifica entre cuadros.
+        if not self.cache_bytes:
+            return self._draw(mesh, model, view, projection, mode, lit)
+        if mesh is not self._mesh:
+            self._frames.clear()
+            self._bytes_used = 0
+            self._mesh = mesh
+        style = mode if lit or mode == 'Wireframe' else 'unlit'
+        key = (self.width, self.height, model.tobytes(), view.tobytes(), projection.tobytes(), style)
+        if key in self._frames:
+            self._frames.move_to_end(key)
+            return np.frombuffer(zlib.decompress(self._frames[key]), dtype=np.uint8).reshape(
+                self.height, self.width, 3)
+        pixels = self._draw(mesh, model, view, projection, mode, lit)
+        data = zlib.compress(pixels, level=1)
+        while self._frames and self._bytes_used + len(data) > self.cache_bytes:
+            _, oldest = self._frames.popitem(last=False)
+            self._bytes_used -= len(oldest)
+        if len(data) <= self.cache_bytes:
+            self._frames[key] = data
+            self._bytes_used += len(data)
+        return pixels
+
+    def _draw(self, mesh, model, view, projection, mode, lit):
         w,h=self.width,self.height
         frame=np.empty((h,w,3),dtype=np.uint8); frame[:]=[18,23,32]
-        depth=np.full((h,w),np.inf)
         camera=transform_points(view @ model,mesh.vertices)[:,:3]
         clip=transform_points(projection,camera)
+        # El recorte general solo es necesario si la malla cruza el frustum.
+        if np.all(clip[:, 3] > 0) and np.all(abs(clip[:, :3]) <= clip[:, 3, None]):
+            draw(frame, mesh, view @ model, camera, clip, mode, lit)
+            return frame
+        depth=np.full((h,w),np.inf)
         normals=transform_normals(view @ model,mesh.normals.reshape(-1,3)).reshape(-1,3,3)
         for ids,ns in zip(mesh.faces,normals):
             positions=camera[ids]

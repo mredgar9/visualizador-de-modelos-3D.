@@ -60,7 +60,7 @@ def main():
     heading_font = pygame.font.SysFont(['Georgia', 'DejaVu Serif', 'serif'], 30, bold=True)
     header_title = heading_font.render('Visualizador de modelos 3D', True, (240, 245, 250))
     subtitle = font.render('Proyecto Final CGeIHC', True, (190, 205, 220))
-    renderer=Renderer(640,480)
+    renderer=Renderer(640,480, cache_bytes=64 * 1024 * 1024)
     view=look_at([0,0,3.5],[0,0,0])
     projection=perspective(np.radians(45),640/480,.1,100)
     clock=pygame.time.Clock()
