@@ -1,0 +1,101 @@
+{
+  "resolution": [
+    640,
+    480
+  ],
+  "triangles": 896,
+  "target_fps": 24,
+  "measurement": "CPU rendering only, no display or frame limiter",
+  "results": [
+    {
+      "mode": "Wireframe",
+      "lit": true,
+      "mean_fps": 6.469805579094013,
+      "p95_ms": 161.0273150032299,
+      "max_ms": 164.1626999989967,
+      "over_budget": 12,
+      "samples": 12
+    },
+    {
+      "mode": "Lambert",
+      "lit": true,
+      "mean_fps": 2.0704844317613467,
+      "p95_ms": 1057.8546950026066,
+      "max_ms": 1078.37030000519,
+      "over_budget": 12,
+      "samples": 12
+    },
+    {
+      "mode": "Gouraud",
+      "lit": true,
+      "mean_fps": 1.169348089022969,
+      "p95_ms": 930.3399249987706,
+      "max_ms": 931.4599999997881,
+      "over_budget": 12,
+      "samples": 12
+    },
+    {
+      "mode": "Phong",
+      "lit": true,
+      "mean_fps": 0.9656404759756675,
+      "p95_ms": 1204.2000299952633,
+      "max_ms": 1214.4934999960242,
+      "over_budget": 12,
+      "samples": 12
+    },
+    {
+      "mode": "Blinn-Phong",
+      "lit": true,
+      "mean_fps": 0.9294476144108104,
+      "p95_ms": 1284.8248800015426,
+      "max_ms": 1333.6376000006567,
+      "over_budget": 12,
+      "samples": 12
+    },
+    {
+      "mode": "Wireframe",
+      "lit": false,
+      "mean_fps": 0.6669210303480791,
+      "p95_ms": 1689.278025000749,
+      "max_ms": 1701.5433000051416,
+      "over_budget": 12,
+      "samples": 12
+    },
+    {
+      "mode": "Lambert",
+      "lit": false,
+      "mean_fps": 1.133936014656011,
+      "p95_ms": 986.3378149995697,
+      "max_ms": 989.121200000227,
+      "over_budget": 12,
+      "samples": 12
+    },
+    {
+      "mode": "Gouraud",
+      "lit": false,
+      "mean_fps": 1.158195176735453,
+      "p95_ms": 957.5498500002141,
+      "max_ms": 975.1064000010956,
+      "over_budget": 12,
+      "samples": 12
+    },
+    {
+      "mode": "Phong",
+      "lit": false,
+      "mean_fps": 1.2060598355839025,
+      "p95_ms": 934.1646850018151,
+      "max_ms": 950.8688999994774,
+      "over_budget": 12,
+      "samples": 12
+    },
+    {
+      "mode": "Blinn-Phong",
+      "lit": false,
+      "mean_fps": 1.145115769200158,
+      "p95_ms": 1004.8187499993219,
+      "max_ms": 1036.3145000010263,
+      "over_budget": 12,
+      "samples": 12
+    }
+  ]
+}

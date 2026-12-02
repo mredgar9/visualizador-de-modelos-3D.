@@ -1,5 +1,47 @@
 # Visualizador de Modelos 3D
 
+## Validación y CI
+
+La arquitectura documentada desde la implementación inicial se conserva: Python,
+NumPy para matemáticas y renderizado CPU, y Pygame para presentación 2D y eventos,
+sin OpenGL ni motores 3D. Se mantienen los cinco modos, la botella OBJ de prueba,
+las 120 poses en cinco segundos y la separación entre interfaz y cálculo 3D.
+
+El workflow `.github/workflows/ci.yml` ejecuta comprobaciones en pushes y pull
+requests hacia `development` y `main`, y permite ejecución manual. Usa Python 3.12
+en Windows, Linux y macOS; verifica dependencias, sintaxis, pruebas y puntos de
+entrada. Las acciones están fijadas a commits y solo requieren lectura del repo.
+Las pruebas de interfaz usan el controlador SDL `dummy`, sin pantalla ni audio.
+
+Para reproducir las comprobaciones desde el entorno virtual:
+
+```powershell
+python -m pip check
+python -m compileall -q src
+python -m unittest discover -s src/tests -v
+python src/main.py --help
+python src/benchmark.py --help
+git diff --check
+```
+
+El CI cubre geometría, carga OBJ, recorte en seis planos, profundidad, iluminación
+desactivada y los controles de la aplicación. No certifica calidad visual en una
+pantalla física ni FPS estables. El rendimiento se mide por separado en el equipo
+de destino. No hay despliegue continuo ni publicación de instaladores configurados;
+este proyecto se distribuye como código Python. Para exigir CI antes de integrar
+cambios, se deben configurar reglas de protección de rama en GitHub después de
+subir el workflow y obtener su primera ejecución.
+
+## Medición de rendimiento
+
+Ejecuta `python src/benchmark.py --output benchmark-results.json` desde la raíz
+para medir las 120 poses en los cinco modos, con y sin iluminación, a 640×480.
+Para un diagnóstico rápido, añade `--samples 12`. Se registra FPS promedio,
+tiempo p95, máximo y cantidad de cuadros que exceden 41,67 ms (24 FPS).
+La medición incluye solo el renderizado CPU: no incluye la ventana ni el límite
+del reloj. Superar este presupuesto ya descarta 24 FPS estables; cumplirlo aún
+requiere comprobar la aplicación completa en el equipo de destino.
+
 Se deberá implementar en Python un visualizador de modelos 3D. El modelo 3D de prueba será una botella de agua de uso diario.
 
 ## Instalación y ejecución
