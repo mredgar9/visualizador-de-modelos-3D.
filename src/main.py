@@ -1,149 +1,120 @@
-"""Interfaz 2D; toda la geometr?a e iluminaci?n se calcula fuera de ella."""
+"""Conecta la interfaz con el visualizador sin mezclar la lógica 3D."""
 import argparse
 from pathlib import Path
+
 import numpy as np
 import pygame
-from obj_loader import load_obj
-from generate_bottle import generate
-from renderer import Renderer, MODES
-from math3d import look_at, perspective
+
 from animation import pose
+from generate_bottle import generate
+from math3d import look_at, perspective
+from obj_loader import load_obj
+from renderer import MODES, Renderer
+from user_interface import VisualizerUI
 
-MODE_DESCRIPTIONS = {
-    'Wireframe': 'Dibuja las aristas de la malla.',
-    'Lambert': 'Ilumina cada cara de forma plana.',
-    'Gouraud': 'Interpola el color de los vértices.',
-    'Phong': 'Calcula el brillo por píxel.',
-    'Blinn-Phong': 'Usa un vector medio para el brillo.',
-}
 
-def draw_information(screen, font, heading_font, back_button, close_button):
-    foreground = (225, 235, 245)
-    pygame.draw.rect(screen, (33, 42, 57), (15, 80, 870, 445), border_radius=8)
-    sections = [
-        ('Información del programa', heading_font, 105),
-        ('Visualizador de archivos OBJ con cinco modos de visualización.', font, 144),
-        ('Renderizado por software en Python con NumPy y Pygame.', font, 174),
-        ('Desarrollo', heading_font, 230),
-        ('UNAM', font, 272),
-        ('Facultad de Ingeniería', font, 305),
-        ('Semestre 2027-1', font, 338),
-        ('Grupo 5', font, 371),
-        ('Integrantes:', font, 404),
-        ('Edgar Mendoza Rebollar', font, 437),
-        ('Jose Eduardo Martinez Garcia', font, 470),
-    ]
-    for label, text_font, y in sections:
-        screen.blit(text_font.render(label, True, foreground), (40, y))
-    for rect, label, color in (
-        (back_button, 'Volver', (48, 58, 75)),
-        (close_button, 'Terminar programa [Esc]', (111, 47, 55)),
-    ):
-        pygame.draw.rect(screen, color, rect, border_radius=5)
-        text = font.render(label, True, foreground)
-        screen.blit(text, text.get_rect(center=rect.center))
+def draw_information(screen, font=None, heading_font=None, back_button=None, close_button=None):
+    """Dibuja la vista informativa, conservando un punto de entrada comprobable."""
+    foreground = (245, 245, 245)
+    font = font or pygame.font.SysFont("Tahoma", 12)
+    heading_font = heading_font or pygame.font.SysFont("Tahoma", 22, bold=True)
+    width, height = screen.get_size()
+    panel = pygame.Rect(24, 112, width - 48, height - 182)
+    pygame.draw.rect(screen, (62, 63, 66), panel)
+    pygame.draw.line(screen, (175, 176, 178), panel.topleft, (panel.right - 1, panel.top), 2)
+    pygame.draw.line(screen, (175, 176, 178), panel.topleft, (panel.left, panel.bottom - 1), 2)
+    lines = ["Visualizador de modelos 3D · Versión 1.0.0",
+             "Visualiza archivos OBJ y sus técnicas de sombreado mediante renderizado por software.",
+             "Desarrollo de software académico para Computación Gráfica e Interacción Humano-Computadora.",
+             "UNAM · Facultad de Ingeniería · Semestre 2027-1 · Grupo 5",
+             "Integrantes · Edgar Mendoza Rebollar · Jose Eduardo Martinez Garcia",
+             "Repositorio · https://github.com/mredgar9/visualizador-de-modelos-3D",
+             "Contacto · joseeduardo.unam.1312@gmail.com · 5519758790",
+             "Licencias · Python, NumPy y Pygame. Revisar sus licencias oficiales para distribución.",
+             "Privacidad · Los modelos se procesan localmente; la aplicación no recopila ni envía datos.",
+             "IA · No se utiliza IA durante el funcionamiento del programa."]
+    y = panel.y + 62
+    for line in lines:
+        screen.blit(font.render(line, True, foreground), (panel.x + 22, y))
+        y += max(24, font.get_linesize() + 7)
+    back_button = pygame.Rect(panel.x + 18, panel.bottom - 52, 190, 34)
+    pygame.draw.rect(screen, (91, 92, 95), back_button)
+    pygame.draw.line(screen, (175, 176, 178), back_button.topleft, (back_button.right - 1, back_button.top), 1)
+    pygame.draw.line(screen, (52, 53, 55), back_button.bottomleft, back_button.bottomright, 1)
+    back = font.render("Regresar (Backspace)", True, foreground)
+    screen.blit(back, back.get_rect(center=back_button.center))
+    return back_button
+
 
 def main():
-    parser=argparse.ArgumentParser(description='Visualizador 3D por software')
-    parser.add_argument('model',nargs='?',type=Path,default=Path(__file__).resolve().parent.parent/'models'/'botella.obj')
-    args=parser.parse_args()
+    root = Path(__file__).resolve().parent.parent
+    parser = argparse.ArgumentParser(description="Visualizador 3D por software")
+    parser.add_argument("model", nargs="?", type=Path, default=root / "models" / "botella.obj")
+    args = parser.parse_args()
     try:
-        mesh=load_obj(args.model)
-    except (OSError,ValueError) as exc:
-        print(f'No se pudo cargar el modelo: {exc}. Usando botella de respaldo.')
-        mesh=load_obj(generate(Path(__file__).resolve().parent.parent/'models'/'botella_respaldo.obj'))
+        model_path = args.model.resolve()
+        mesh = load_obj(model_path)
+    except (OSError, ValueError) as exc:
+        print(f"No se pudo cargar el modelo: {exc}. Usando botella de respaldo.")
+        model_path = generate(root / "models" / "botella_respaldo.obj")
+        mesh = load_obj(model_path)
+
     pygame.init()
-    screen=pygame.display.set_mode((900,600))
-    pygame.display.set_caption('Visualizador de modelos 3D')
-    font=pygame.font.SysFont('Arial',18)
-    detail_font=pygame.font.SysFont('Arial',14)
-    heading_font = pygame.font.SysFont(['Georgia', 'DejaVu Serif', 'serif'], 30, bold=True)
-    header_title = heading_font.render('Visualizador de modelos 3D', True, (240, 245, 250))
-    subtitle = font.render('Proyecto Final CGeIHC', True, (190, 205, 220))
-    renderer=Renderer(640,480, cache_bytes=64 * 1024 * 1024)
-    view=look_at([0,0,3.5],[0,0,0])
-    projection=perspective(np.radians(45),640/480,.1,100)
-    clock=pygame.time.Clock()
-    mode=3; active=True; lit=True; elapsed=0.; running=True
-    showing_information = False
-    back_button = pygame.Rect(15, 545, 145, 35)
-    close_button = pygame.Rect(660, 545, 225, 35)
-    buttons = [pygame.Rect(660, 88 + i * 51, 225, 46) for i in range(len(MODES))]
-    buttons += [pygame.Rect(660, 368 + i * 42, 225, 35) for i in range(5)]
+    renderer = Renderer(640, 480, cache_bytes=64 * 1024 * 1024)
+    ui = VisualizerUI(root, mesh, model_path)
+    view = look_at([0, 0, 3.5], [0, 0, 0])
+    projection = perspective(np.radians(45), 640 / 480, 0.1, 100)
+    clock = pygame.time.Clock()
+    mode, playing, lighting, elapsed = MODES.index("Phong"), True, True, 0.0
+    running = True
+
     while running:
-        dt=clock.tick(24)/1000
-        if showing_information:
-            dt = 0
+        dt = clock.tick(24) / 1000
+        if ui.page == "viewer" and playing:
+            elapsed = (elapsed + dt) % 5
+
         for event in pygame.event.get():
-            action=None
-            if event.type==pygame.QUIT or (
-                event.type==pygame.KEYDOWN and event.key==pygame.K_ESCAPE
-            ):
-                running=False
+            if event.type == pygame.QUIT:
+                running = False
                 break
-            if showing_information:
-                if event.type==pygame.MOUSEBUTTONDOWN and event.button==1:
-                    if close_button.collidepoint(event.pos):
-                        running = False
-                        break
-                    if back_button.collidepoint(event.pos):
-                        showing_information = False
-                continue
-            if event.type==pygame.KEYDOWN:
-                if pygame.K_1<=event.key<=pygame.K_5: action=event.key-pygame.K_1
-                elif event.key==pygame.K_SPACE: action=5
-                elif event.key==pygame.K_l: action=6
-                elif event.key==pygame.K_r: action=7
-            elif event.type==pygame.MOUSEBUTTONDOWN and event.button==1:
-                for i,rect in enumerate(buttons):
-                    if rect.collidepoint(event.pos): action=i
-            if action is not None:
-                if action<5: mode=action
-                elif action==5: active=not active
-                elif action==6: lit=not lit
-                elif action==7: elapsed=0
-                elif action==8: showing_information=True
-                elif action==9: running=False
+            action = ui.handle_event(event)
+            if action == "quit":
+                running = False
+            elif action == "toggle_animation":
+                playing = not playing
+            elif action == "reset":
+                elapsed = 0.0
+            elif action == "toggle_lighting":
+                lighting = not lighting
+            elif action == "load_model":
+                try:
+                    candidate = load_obj(ui.pending_model)
+                except (OSError, ValueError) as exc:
+                    ui.error_message = f"No se pudo cargar: {exc}"
+                    ui.page = "models"
+                else:
+                    mesh = candidate
+                    ui.model_path = ui.pending_model
+                    ui.pending_model = None
+                    ui.page = "viewer"
+                    renderer.clear_cache()
+            elif isinstance(action, str) and action.startswith("mode:"):
+                mode = int(action.split(":")[1])
+
         if not running:
             break
-        screen.fill((24,30,42))
-        screen.blit(header_title, (15, 8))
-        screen.blit(subtitle, (15, 46))
-        if showing_information:
-            draw_information(screen, font, heading_font, back_button, close_button)
-            pygame.display.flip()
-            continue
-        if active: elapsed=(elapsed+dt)%5
-        pixels=renderer.render(mesh,pose(elapsed),view,projection,MODES[mode],lit)
-        pygame.surfarray.blit_array(screen.subsurface((10,76,640,480)),pixels.transpose(1,0,2))
-        screen.blit(font.render('Formas de visualización',True,(225,235,245)),(660,60))
-        screen.blit(font.render('Controles',True,(225,235,245)),(660,343))
-        animation_state = 'activa' if active else 'pausada'
-        lighting_state = 'activa' if lit else 'desactivada'
-        labels = [
-            *(f'{label} [{i}]' for i, label in enumerate(MODES, 1)),
-            f'Animación {animation_state} [Espacio]',
-            f'Luz {lighting_state} [L]',
-            'Reiniciar animación [R]',
-            'Información',
-            'Terminar programa [Esc]',
-        ]
-        for i,(rect,label) in enumerate(zip(buttons, labels)):
-            selected=i==mode or (i==5 and active) or (i==6 and lit)
-            background = (35, 110, 140) if selected else (48, 58, 75)
-            if i == 9:
-                background = (111, 47, 55)
-            pygame.draw.rect(screen, background, rect, border_radius=5)
-            button_label = font.render(label, True, (240, 245, 250))
-            y = rect.y + 4 if i < len(MODES) else rect.centery - button_label.get_height() // 2
-            screen.blit(button_label, (rect.x + 8, y))
-            if i < len(MODES):
-                description = detail_font.render(MODE_DESCRIPTIONS[MODES[i]], True, (225, 235, 245))
-                screen.blit(description, (rect.x + 8, rect.y + 25))
-        status=f'{MODES[mode]} | Cuadro {int(elapsed*24)%120+1}/120 | FPS reales: {clock.get_fps():.1f}'
-        screen.blit(font.render(status,True,(190,205,220)),(15,568))
+        screen = ui.draw(mode, playing, lighting, elapsed, clock.get_fps())
+        if ui.page == "viewer":
+            pixels = renderer.render(mesh, pose(elapsed), view, projection, MODES[mode], lighting)
+            if ui.viewport.size == (renderer.width, renderer.height):
+                pygame.surfarray.blit_array(screen.subsurface(ui.viewport), pixels.transpose(1, 0, 2))
+            else:
+                scaled = pygame.transform.smoothscale(pygame.surfarray.make_surface(pixels.transpose(1, 0, 2)), ui.viewport.size)
+                screen.blit(scaled, ui.viewport)
+            ui.draw_tooltip_overlay()
         pygame.display.flip()
     pygame.quit()
 
-if __name__=='__main__':
+
+if __name__ == "__main__":
     main()

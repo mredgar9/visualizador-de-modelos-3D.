@@ -32,6 +32,11 @@ class Renderer:
         self._bytes_used = 0
         self._mesh = None
 
+    def clear_cache(self):
+        self._frames.clear()
+        self._bytes_used = 0
+        self._mesh = None
+
     def render(self,mesh,model,view,projection,mode='Phong',lit=True):
         # Activar la cach? solo cuando la malla no se modifica entre cuadros.
         if not self.cache_bytes:
@@ -58,7 +63,7 @@ class Renderer:
 
     def _draw(self, mesh, model, view, projection, mode, lit):
         w,h=self.width,self.height
-        frame=np.empty((h,w,3),dtype=np.uint8); frame[:]=[18,23,32]
+        frame=np.empty((h,w,3),dtype=np.uint8); frame[:]=[0,0,0]
         camera=transform_points(view @ model,mesh.vertices)[:,:3]
         clip=transform_points(projection,camera)
         # El recorte general solo es necesario si la malla cruza el frustum.
