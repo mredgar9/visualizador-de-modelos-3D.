@@ -19,18 +19,16 @@ DESCRIPTIONS = [
 ]
 
 
-def pixel_font(size, bold=False):
+def pixel_font(size):
     """Usa Minecraftia del proyecto, con el tamaño recomendado por su autor."""
     font_path = Path(__file__).resolve().parent.parent / "assets" / "fonts" / "Minecraftia-Regular.ttf"
     return pygame.font.Font(str(font_path), 24 if size >= 24 else 12)
 
 
 class VisualizerUI:
-    def __init__(self, project_root, mesh, model_path):
-        self.project_root = Path(project_root)
-        self.models_dir = self.project_root / "models"
+    def __init__(self, models_dir, model_path):
+        self.models_dir = Path(models_dir)
         self.model_path = Path(model_path)
-        self.mesh = mesh
         self.page = "viewer"
         self.pending_model = None
         self.width, self.height = 1040, 680
@@ -39,7 +37,7 @@ class VisualizerUI:
         self.font = pixel_font(16)
         self.small = pixel_font(12)
         self.title = pixel_font(24)
-        # Debe coincidir con la resolución de Renderer en main.py.
+        # Área de presentación; puede ser mayor que la resolución del Renderer.
         self.viewport = pygame.Rect(20, 110, 640, 480)
         self.more_open = False
         self.hits = []
@@ -48,19 +46,7 @@ class VisualizerUI:
         self._animation_paused = False
         self._light_on = True
         self.error_message = ""
-        self._build_buttons()
 
-    def _build_buttons(self):
-        self.hits = []
-        self.hits.extend((pygame.Rect(830 + i % 2 * 165, 190 + i // 2 * 100, 155, 82), f"mode:{i}") for i in range(5))
-        self.hits.extend([
-            (pygame.Rect(850, 500, 65, 60), "animation"),
-            (pygame.Rect(935, 500, 65, 60), "reset"),
-            (pygame.Rect(1020, 500, 65, 60), "light"),
-            (pygame.Rect(850, 610, 140, 55), "models"),
-            (pygame.Rect(1010, 610, 140, 55), "information"),
-            (pygame.Rect(30, 770, 130, 40), "quit"),
-        ])
 
     def _button(self, rect, label, active=False):
         hovering = rect.collidepoint(pygame.mouse.get_pos())
@@ -82,7 +68,7 @@ class VisualizerUI:
         else:
             self.screen.blit(text, text.get_rect(center=rect.center))
 
-    def draw(self, mode=3, animation_active=True, lighting_active=True, elapsed=0, fps=0):
+    def draw(self, mode=3, animation_active=True, lighting_active=True):
         self.selected = mode
         self._animation_paused = not animation_active
         self._light_on = lighting_active
@@ -103,8 +89,6 @@ class VisualizerUI:
             self._draw_information()
         if self.error_message:
             self.screen.blit(self.small.render(self.error_message, True, WHITE), (40, 700))
-        if self.page == "viewer" and mode == MODES.index("Phong") and animation_active and getattr(self, "test_mode", False):
-            return self.screen
         return self.screen
 
     def draw_tooltip_overlay(self):
@@ -186,12 +170,6 @@ class VisualizerUI:
             if light_on:
                 for dx, dy in ((0,-17),(0,17),(-16,0),(16,0),(-12,-12),(12,12),(-12,12),(12,-12)):
                     pygame.draw.line(self.screen, color, (cx + dx, cy + dy), (cx + round(dx*1.25), cy + round(dy*1.25)), 2)
-
-    def draw_viewer_overlay(self, mode, animation_active, lighting_active, elapsed, fps):
-        self.selected = mode
-        self._animation_paused = not animation_active
-        self._light_on = lighting_active
-        self.screen.blit(self.small.render(f"{MODES[mode]} | {fps:.1f} FPS", True, WHITE), (815, 550))
 
     def _draw_tooltip(self, position, text):
         surface = self.small.render(text, True, WHITE)
@@ -317,10 +295,6 @@ class VisualizerUI:
                     return self._activate(action)
         return None
 
-    def draw_information(self):
-        self.page = "information"
-        self._draw_information()
-
     def _activate(self, action):
         if action.startswith("mode:"):
             self.selected = int(action.split(":")[1])
@@ -344,11 +318,3 @@ class VisualizerUI:
         elif action == "light":
             return "toggle_lighting"
         return action
-
-    def confirm_model(self):
-        if self.pending_model is None:
-            return False
-        self.model_path = self.pending_model
-        self.pending_model = None
-        self.page = "viewer"
-        return True

@@ -17,13 +17,15 @@ def main():
     parser.add_argument('--model', type=Path, default=Path(__file__).resolve().parent.parent / 'models/botella.obj')
     parser.add_argument('--samples', type=int, default=120)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--width', type=int, default=640)
+    parser.add_argument('--height', type=int, default=480)
     args = parser.parse_args()
-    if args.samples < 1:
-        parser.error('--samples must be positive')
+    if args.samples < 1 or args.width < 1 or args.height < 1:
+        parser.error('--samples, --width and --height must be positive')
     mesh = load_obj(args.model)
-    renderer = Renderer(640, 480)
+    renderer = Renderer(args.width, args.height)
     view = look_at([0, 0, 3.5], [0, 0, 0])
-    projection = perspective(np.radians(45), 640 / 480, .1, 100)
+    projection = perspective(np.radians(45), args.width / args.height, .1, 100)
     results = []
     for lit in (True, False):
         for mode in MODES:
@@ -39,7 +41,7 @@ def main():
                        over_budget=sum(t > 1000 / 24 for t in times), samples=args.samples)
             results.append(row)
             print(json.dumps(row), flush=True)
-    report = dict(resolution=[640, 480], triangles=len(mesh.faces), target_fps=24,
+    report = dict(resolution=[args.width, args.height], triangles=len(mesh.faces), target_fps=24,
                   measurement='CPU rendering only, no display or frame limiter', results=results)
     if args.output:
         args.output.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')

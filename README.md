@@ -1,52 +1,26 @@
-# Visualizador de Modelos 3D
+# Visualizador de modelos 3D
 
-## Validación y CI
+**Versión:** 1.0.0  
 
-La arquitectura documentada desde la implementación inicial se conserva: Python,
-NumPy para matemáticas y renderizado CPU, y Pygame para presentación 2D y eventos,
-sin OpenGL ni motores 3D. Se mantienen los cinco modos, la botella OBJ de prueba,
-las 120 poses en cinco segundos y la separación entre interfaz y cálculo 3D.
+**Proyecto:** Proyecto Final CGeIHC, Grupo 5
 
-El workflow `.github/workflows/ci.yml` ejecuta comprobaciones en pushes y pull
-requests hacia `development` y `main`, y permite ejecución manual. Usa Python 3.12
-en Windows, Linux y macOS; verifica dependencias, sintaxis, pruebas y puntos de
-entrada. Las acciones están fijadas a commits y solo requieren lectura del repo.
-Las pruebas de interfaz usan el controlador SDL `dummy`, sin pantalla ni audio.
+**Institución:** UNAM, Facultad de Ingeniería
 
-Para reproducir las comprobaciones desde el entorno virtual:
+**Repositorio:** [mredgar9/visualizador-de-modelos-3D](https://github.com/mredgar9/visualizador-de-modelos-3D)
 
-```powershell
-python -m pip check
-python -m compileall -q src
-python -m unittest discover -s src/tests -v
-python src/main.py --help
-python src/benchmark.py --help
-git diff --check
-```
+Aplicación de escritorio para cargar modelos OBJ y observarlos con renderizado 3D por software. Está dirigida a estudiantes que quieran explorar las etapas del pipeline gráfico y comparar técnicas básicas de sombreado.
 
-El CI cubre geometría, carga OBJ, recorte en seis planos, profundidad, iluminación
-desactivada y los controles de la aplicación. No certifica calidad visual en una
-pantalla física ni FPS estables. El rendimiento se mide por separado en el equipo
-de destino. No hay despliegue continuo ni publicación de instaladores configurados;
-este proyecto se distribuye como código Python. Para exigir CI antes de integrar
-cambios, se deben configurar reglas de protección de rama en GitHub después de
-subir el workflow y obtener su primera ejecución.
+El programa implementa transformaciones de objeto, mundo, cámara y recorte, rasterización por CPU a 640×480, z-buffer, cinco modos de visualización y animación en bucle. Al pausar, conserva el último cuadro y evita volver a calcular el modelo. No usa OpenGL ni motores gráficos 3D. No carga texturas ni materiales MTL, no representa transparencia ni sombras, y no triangula correctamente polígonos cóncavos.
 
-## Medición de rendimiento
+## Manual de usuario
 
-Ejecuta `python src/benchmark.py --output benchmark-results.json` desde la raíz
-para medir las 120 poses en los cinco modos, con y sin iluminación, a 640×480.
-Para un diagnóstico rápido, añade `--samples 12`. Se registra FPS promedio,
-tiempo p95, máximo y cantidad de cuadros que exceden 41,67 ms (24 FPS).
-La medición incluye solo el renderizado CPU: no incluye la ventana ni el límite
-del reloj. Superar este presupuesto ya descarta 24 FPS estables; cumplirlo aún
-requiere comprobar la aplicación completa en el equipo de destino.
+La guía ilustrada de instalación, navegación, controles, cambio de modelos y solución de problemas está en [docs/MANUAL_USUARIO.md](docs/MANUAL_USUARIO.md). Incluye capturas de la ventana principal, selector y confirmación de modelos, y pantalla de información.
 
-Se deberá implementar en Python un visualizador de modelos 3D. El modelo 3D de prueba será una botella de agua de uso diario.
+## Requisitos y ejecución
 
-## Instalación y ejecución
+Se requiere Python 3.12 y una sesión de escritorio con soporte para abrir ventanas Pygame. Hay paquetes para Windows, Linux y macOS. No se necesita cuenta, registro ni conexión a internet para ejecutar el visualizador. Internet solo puede ser necesario al instalar dependencias por primera vez.
 
-El visualizador puede ejecutarse en Windows, Linux y macOS. Usa Python 3.12 para seguir estos pasos. Ejecuta los comandos desde la raíz del repositorio, donde están `requirements.txt` y `src/`, en una sesión gráfica que permita a Pygame abrir una ventana.
+Ejecuta los comandos desde la raíz del repositorio, donde están `requirements.txt` y `src/`.
 
 ### Windows (PowerShell)
 
@@ -56,9 +30,11 @@ python -m venv .venv
 .\.venv\Scripts\python.exe src/main.py
 ```
 
-Para otro OBJ: `.\.venv\Scripts\python.exe src/main.py "ruta/modelo.obj"`.
-Para regenerar la botella: `.\.venv\Scripts\python.exe src/generate_bottle.py`.
-Para verificar: `.\.venv\Scripts\python.exe -m unittest discover -s src/tests -v`.
+Para cargar un OBJ específico, reemplaza la ruta con la ubicación del archivo:
+
+```powershell
+.\.venv\Scripts\python.exe src/main.py "models\nave_18.obj"
+```
 
 ### Linux y macOS (terminal)
 
@@ -68,62 +44,101 @@ python3.12 -m venv .venv
 ./.venv/bin/python src/main.py
 ```
 
-Para abrir otro OBJ:
+Para cargar un OBJ específico:
 
 ```bash
-./.venv/bin/python src/main.py "ruta/modelo.obj"
+./.venv/bin/python src/main.py "models/nave_18.obj"
 ```
 
-Para regenerar la botella y ejecutar las pruebas:
+La botella de prueba puede regenerarse con `src/generate_bottle.py`. Los comandos completos para regenerarla y verificar el proyecto también están en el manual.
 
-```bash
-./.venv/bin/python src/generate_bottle.py
-./.venv/bin/python -m unittest discover -s src/tests -v
+## Funcionalidad
+
+- Carga de OBJ con vértices, normales opcionales, caras convexas e índices positivos o negativos.
+- Modos Wireframe, Lambert, Gouraud, Phong y Blinn-Phong.
+- Animación de 120 poses en un ciclo de cinco segundos, con giro en los tres ejes.
+- Controles gráficos para visualización, animación, reinicio e iluminación.
+- Selector gráfico de los archivos `.obj` en `models/`, con confirmación antes de cambiar.
+- Pantalla de información con datos académicos, integrantes, repositorio y contacto.
+
+## Documentación técnica
+
+### Tecnologías y dependencias
+
+- Python 3.12
+- NumPy para operaciones vectoriales y matriciales.
+- Pygame para la interfaz 2D, eventos y presentación de imágenes.
+- Renderizado 3D implementado en CPU. No se utiliza base de datos, API externa ni variables de entorno.
+- Minecraftia se distribuye en `assets/fonts/` y se carga localmente para el texto de la interfaz. Consulta el archivo de licencia/créditos incluido junto a la fuente.
+
+### Arquitectura
+
+`src/main.py` conecta la interfaz, la animación y el renderizador. `src/user_interface.py` contiene ventanas, botones y navegación. `src/obj_loader.py` interpreta la malla. `src/math3d.py` implementa transformaciones. `src/renderer.py` aplica recorte y controla la rasterización, que se apoya en `src/raster_batch.py`. Los modelos de iluminación se encuentran separados en `src/lighting/`. `src/animation.py` proporciona las poses.
+
+El pipeline combina las matrices como `P · V · M`, recorta polígonos en coordenadas homogéneas, proyecta a pantalla y rasteriza triángulos mediante coordenadas baricéntricas. El z-buffer conserva el fragmento más cercano y la corrección de perspectiva interpola posición, normal y color. Estos pasos están separados entre `src/renderer.py` y `src/raster_batch.py`; la interfaz no contiene los algoritmos de sombreado.
+
+### Estructura del repositorio
+
+```text
+.
+├── assets/fonts/          Fuente Minecraftia y créditos
+├── docs/
+│   ├── capturas/          Imágenes del manual
+│   └── MANUAL_USUARIO.md
+├── models/                Modelos OBJ de ejemplo
+├── src/
+│   ├── lighting/          Modelos de iluminación
+│   ├── tests/             Pruebas automatizadas
+│   ├── animation.py
+│   ├── main.py
+│   ├── math3d.py
+│   ├── obj_loader.py
+│   ├── raster_batch.py
+│   ├── renderer.py
+│   └── user_interface.py
+├── requirements.txt
+└── README.md
 ```
 
-## Controles
+### Ejecutar pruebas y benchmark
 
-Botones o teclas 1–5 seleccionan el modo. Espacio pausa/reanuda, L activa/desactiva iluminación, R reinicia y Escape sale. Los modos son alternativas mutuamente excluyentes. Wireframe muestra también aristas traseras.
+Desde el entorno virtual y la raíz del repositorio:
 
-## Organización
+```powershell
+python -m pip check
+python -m compileall -q src
+python -m unittest discover -s src/tests -v
+python src/main.py --help
+python src/benchmark.py --help
+```
 
-El código y las pruebas se encuentran en `src/`. Los modelos permanecen en `models/`; el README y `requirements.txt` están en la raíz. Ejecuta los comandos desde la raíz del proyecto.
+En Linux y macOS, cambia `python` por `./.venv/bin/python`. Para medir el renderizador a 640×480 se puede ejecutar `python src/benchmark.py --output benchmark-results.json`. El benchmark mide solo el renderizado por CPU, sin la interfaz, la presentación de pantalla ni el límite de cuadros; por eso no certifica por sí solo los FPS de la aplicación completa.
 
-## Archivos, en orden de estudio
+La medición guardada en `benchmark-results.json` usa `models/botella.obj` (896 triángulos) y 24 muestras por modo. En ese equipo, Phong registró cerca de 11.9 FPS y Blinn-Phong 11.4 FPS con iluminación, por debajo del objetivo de 24 FPS. Los resultados dependen del modelo y del equipo; el proyecto conserva la resolución completa de 640×480 para mantener el detalle visual.
 
-1. `src/math3d.py`: normalización, rotaciones, vista, perspectiva y transformación de normales.
-2. `src/obj_loader.py`: lectura OBJ, triangulación en abanico y normales suaves de respaldo.
-3. `src/lighting/common.py`, `lambert.py`, `gouraud.py`, `phong.py`, `blinn_phong.py`: material y modelos.
-4. `src/animation.py`: 120 matrices de pose.
-5. `src/renderer.py`: recorte, rasterización, interpolación y profundidad.
-6. `src/generate_bottle.py`: superficie de revolución cerrada; genera `models/botella.obj`.
-7. `src/main.py`: interfaz y eventos, independiente del cálculo 3D.
+### Publicación y respaldos
 
-## Pipeline para la presentación
+El proyecto se distribuye como código fuente en GitHub. No hay instalador, publicación automática, base de datos ni servicios remotos configurados. Para respaldar el trabajo, conserva el repositorio y cualquier modelo OBJ propio. Antes de publicar cambios, ejecuta las pruebas indicadas arriba.
 
-- **Objeto:** coordenadas locales de la malla. El lector centra el modelo y normaliza su extensión máxima a 2 unidades.
-- **Mundo:** la matriz M aplica la pose del objeto. Las rotaciones se aplican X, Y, Z: M = Rz Ry Rx.
-- **Cámara:** V transforma mundo a coordenadas del observador. La cámara mira hacia -Z; calculamos posiciones, normales y luz en este mismo espacio. Las normales usan la inversa transpuesta.
-- **Recorte:** P produce coordenadas homogéneas. Se recorta contra las seis desigualdades -w <= x,y,z <= w antes de dividir por w.
-- **Proyección y pantalla:** dividimos por w para obtener NDC y convertimos a píxeles, invirtiendo Y porque la pantalla crece hacia abajo.
-- **Rasterización:** coordenadas baricéntricas determinan los píxeles de cada triángulo. El z-buffer conserva la superficie más cercana. Los atributos se interpolan con corrección de perspectiva.
+## Uso de IA
 
-Convenciones: vectores columna, sistema de mano derecha, caras CCW vistas desde fuera. La ecuación completa es p_clip = P V M p_objeto. Los arrays guardan puntos en filas solo por comodidad de almacenamiento.
+Se utilizaron herramientas de IA como apoyo al desarrollo y a la documentación. Las funciones del programa no usan IA, no envían modelos ni datos a proveedores externos y no tienen costos de uso de IA. El código y las instrucciones deben revisarse y probarse en el equipo donde se vaya a presentar.
 
-## Iluminación y sombreado
+## Seguridad, privacidad y licencias
 
-- **Wireframe:** dibuja las aristas sin rellenar.
-- **Plano Lambert:** una normal geométrica y un color por triángulo. Difusa = max(N·L, 0), más ambiente. Permite apreciar las facetas.
-- **Gouraud:** evalúa iluminación Phong en cada vértice e interpola los colores; puede perder brillos que caen dentro de un triángulo.
-- **Phong:** interpola normales y posiciones, renormaliza y calcula iluminación por píxel. El brillo depende de max(R·V, 0)^32, donde R refleja L alrededor de N.
-- **Blinn-Phong:** calcula por píxel el brillo usando H = normalizar(L+V), con max(N·H, 0)^64. Los exponentes elegidos aproximan tamaños de brillo comparables, sin ser equivalentes exactos.
+El programa carga y procesa localmente los archivos OBJ seleccionados. No solicita cuentas, no recopila datos personales ni realiza transmisiones de red durante su uso normal. El correo y el teléfono que aparecen en la pantalla informativa son datos de contacto publicados por el equipo del proyecto.
 
-Gouraud y Phong describen métodos de sombreado; Lambert, Phong y Blinn-Phong también nombran modelos de reflexión. La luz puntual está fija en espacio de cámara. No se implementan sombras ni transparencia, pues no las exige el enunciado.
+Las dependencias declaradas son NumPy y Pygame. La fuente Minecraftia tiene sus propios créditos y condiciones, incluidos en `assets/fonts/`. Revisa los términos de cada dependencia y fuente antes de redistribuir el proyecto. No se incluyen términos de servicio ni una política legal formal para distribución comercial.
 
-## Animación y límites
+## Mantenimiento
 
-120 poses uniformes cubren 5 segundos a 24 FPS; cada eje completa una vuelta. No se duplica la pose final: el módulo 120 vuelve al inicio. El reloj conserva la duración real y puede saltar poses si la computadora no alcanza 24 FPS; la interfaz muestra los FPS reales. El rendimiento depende de la malla y del equipo.
+### Historial
 
-OBJ simple: vértices, normales opcionales, caras convexas e índices positivos o negativos. Se ignoran UV, materiales y grupos. No admite triangulación correcta de polígonos cóncavos. Mallas grandes pueden ser lentas. Las normales generadas suavizan también la tapa. Si falla la carga, se genera un archivo de respaldo sin sobrescribir el modelo solicitado.
+- **1.0.0:** visualizador por software, cinco modos, animación, selector de modelos OBJ, interfaz gráfica e información del proyecto.
 
-Solo se usan NumPy para matemáticas y Pygame para presentación 2D y eventos. Todo el renderizado 3D se realiza en CPU sin OpenGL ni motores 3D.
+### Límites y mejoras posibles
+
+- El renderizado por CPU no alcanza 24 FPS en todos los modos y modelos. Si tarda más de 41.7 ms en producir un cuadro, la animación puede saltar poses; consulta `benchmark-results.json` y vuelve a medir en el equipo de presentación.
+- El lector está pensado para OBJ sencillos. Ignora UV, materiales MTL y grupos; la triangulación en abanico requiere polígonos convexos.
+- No se implementan sombras ni transparencia.
+- Las pruebas automatizadas validan cálculos y flujos simulados. La interacción visual y el rendimiento deben comprobarse en una sesión gráfica real.

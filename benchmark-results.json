@@ -10,92 +10,92 @@
     {
       "mode": "Wireframe",
       "lit": true,
-      "mean_fps": 6.469805579094013,
-      "p95_ms": 161.0273150032299,
-      "max_ms": 164.1626999989967,
-      "over_budget": 12,
-      "samples": 12
+      "mean_fps": 75.27496533143558,
+      "p95_ms": 20.23921498621348,
+      "max_ms": 22.16470002895221,
+      "over_budget": 0,
+      "samples": 24
     },
     {
       "mode": "Lambert",
       "lit": true,
-      "mean_fps": 2.0704844317613467,
-      "p95_ms": 1057.8546950026066,
-      "max_ms": 1078.37030000519,
-      "over_budget": 12,
-      "samples": 12
+      "mean_fps": 16.989989708880657,
+      "p95_ms": 86.94737001496831,
+      "max_ms": 94.49649997986853,
+      "over_budget": 21,
+      "samples": 24
     },
     {
       "mode": "Gouraud",
       "lit": true,
-      "mean_fps": 1.169348089022969,
-      "p95_ms": 930.3399249987706,
-      "max_ms": 931.4599999997881,
-      "over_budget": 12,
-      "samples": 12
+      "mean_fps": 15.620689054848132,
+      "p95_ms": 126.21525500435374,
+      "max_ms": 150.6775000016205,
+      "over_budget": 21,
+      "samples": 24
     },
     {
       "mode": "Phong",
       "lit": true,
-      "mean_fps": 0.9656404759756675,
-      "p95_ms": 1204.2000299952633,
-      "max_ms": 1214.4934999960242,
-      "over_budget": 12,
-      "samples": 12
+      "mean_fps": 11.87510536006234,
+      "p95_ms": 114.9972250132123,
+      "max_ms": 140.5883000115864,
+      "over_budget": 24,
+      "samples": 24
     },
     {
       "mode": "Blinn-Phong",
       "lit": true,
-      "mean_fps": 0.9294476144108104,
-      "p95_ms": 1284.8248800015426,
-      "max_ms": 1333.6376000006567,
-      "over_budget": 12,
-      "samples": 12
+      "mean_fps": 11.440759651523486,
+      "p95_ms": 132.3444100300548,
+      "max_ms": 191.70349999330938,
+      "over_budget": 24,
+      "samples": 24
     },
     {
       "mode": "Wireframe",
       "lit": false,
-      "mean_fps": 0.6669210303480791,
-      "p95_ms": 1689.278025000749,
-      "max_ms": 1701.5433000051416,
-      "over_budget": 12,
-      "samples": 12
+      "mean_fps": 73.51974875739766,
+      "p95_ms": 22.65329999208916,
+      "max_ms": 27.44229999370873,
+      "over_budget": 0,
+      "samples": 24
     },
     {
       "mode": "Lambert",
       "lit": false,
-      "mean_fps": 1.133936014656011,
-      "p95_ms": 986.3378149995697,
-      "max_ms": 989.121200000227,
+      "mean_fps": 22.95955559725801,
+      "p95_ms": 58.79362000268884,
+      "max_ms": 78.40030000079423,
       "over_budget": 12,
-      "samples": 12
+      "samples": 24
     },
     {
       "mode": "Gouraud",
       "lit": false,
-      "mean_fps": 1.158195176735453,
-      "p95_ms": 957.5498500002141,
-      "max_ms": 975.1064000010956,
-      "over_budget": 12,
-      "samples": 12
+      "mean_fps": 21.839974140294853,
+      "p95_ms": 76.18991500930856,
+      "max_ms": 81.07080002082512,
+      "over_budget": 14,
+      "samples": 24
     },
     {
       "mode": "Phong",
       "lit": false,
-      "mean_fps": 1.2060598355839025,
-      "p95_ms": 934.1646850018151,
-      "max_ms": 950.8688999994774,
+      "mean_fps": 22.67961117949484,
+      "p95_ms": 66.0141550033586,
+      "max_ms": 92.0318000135012,
       "over_budget": 12,
-      "samples": 12
+      "samples": 24
     },
     {
       "mode": "Blinn-Phong",
       "lit": false,
-      "mean_fps": 1.145115769200158,
-      "p95_ms": 1004.8187499993219,
-      "max_ms": 1036.3145000010263,
-      "over_budget": 12,
-      "samples": 12
+      "mean_fps": 27.37355215282686,
+      "p95_ms": 48.59533997368998,
+      "max_ms": 50.05780002102256,
+      "over_budget": 6,
+      "samples": 24
     }
   ]
 }

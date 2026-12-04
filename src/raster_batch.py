@@ -23,12 +23,19 @@ def wireframe(frame, xy):
 
 
 def fragments(xy, z, width, height):
-    """Encuentra el triángulo visible y sus pesos por píxel, en lotes acotados."""
+    """Rasteriza triángulos con coordenadas baricéntricas y búfer Z.
+
+    Cada triángulo aporta candidatos dentro de su caja delimitadora. Las
+    coordenadas baricéntricas descartan los píxeles externos e interpolan Z;
+    para cada píxel se conserva la cara con menor profundidad. El trabajo se
+    procesa en bloques para limitar el uso temporal de memoria.
+    """
     lo = np.maximum(np.floor(xy.min(axis=1)).astype(int), 0)
     hi = np.minimum(np.ceil(xy.max(axis=1)).astype(int), [width-1, height-1])
     sizes = np.maximum(hi-lo+1, 0)
     counts = sizes.prod(axis=1)
     ends = counts.cumsum()
+    # Coeficientes de las funciones baricéntricas de cada triángulo.
     a, b, c = xy.transpose(1, 0, 2)
     ux, uy = b[:, 1]-c[:, 1], c[:, 0]-b[:, 0]
     vx, vy = c[:, 1]-a[:, 1], a[:, 0]-c[:, 0]
@@ -57,6 +64,7 @@ def fragments(xy, z, width, height):
         bary = np.column_stack((u[inside], v[inside], w[inside]))
         tri = tri[inside]
         pixel = y[inside]*width + x[inside]
+        # En espacio de pantalla, la profundidad NDC se interpola linealmente.
         distance = np.einsum('ij,ij->i', bary, z[tri])
         nearer = distance < depth[pixel]
         pixel, tri, bary, distance = pixel[nearer], tri[nearer], bary[nearer], distance[nearer]
@@ -70,6 +78,7 @@ def fragments(xy, z, width, height):
 
 
 def draw(frame, mesh, matrix, camera, clip, mode, lit):
+    """Aplica culling, proyección y sombreado al grupo de caras de la malla."""
     height, width = frame.shape[:2]
     faces = mesh.faces
     pos = camera[faces]
@@ -93,14 +102,18 @@ def draw(frame, mesh, matrix, camera, clip, mode, lit):
     elif mode == 'Lambert':
         color = lambert.shade(center[keep], normalize(normal[keep]))[tri]
     else:
+        # Corrección de perspectiva para atributos distintos de la profundidad.
         weights = bary*invw[faces[tri]]
         weights /= weights.sum(axis=1, keepdims=True)
         ns = transform_normals(matrix, mesh.normals[keep].reshape(-1, 3)).reshape(-1, 3, 3)
         pos = pos[keep]
         if mode == 'Gouraud':
+            # Gouraud ilumina vértices y luego interpola sus colores.
             colors = gouraud.vertex_colors(pos, ns)
             color = np.einsum('ij,ijk->ik', weights, colors[tri])
         else:
+            # Phong y Blinn-Phong interpolan posición y normal, y sombrean
+            # cada fragmento con su propio vector normalizado.
             position = np.einsum('ij,ijk->ik', weights, pos[tri])
             normal = np.einsum('ij,ijk->ik', weights, ns[tri])
             shader = phong if mode == 'Phong' else blinn_phong
