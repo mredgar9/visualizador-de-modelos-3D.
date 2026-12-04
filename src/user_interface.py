@@ -238,7 +238,9 @@ class VisualizerUI:
                  "Desarrollado por Edgar Mendoza Rebollar y Jose Eduardo Martinez Garcia.",
                  "UNAM · Facultad de Ingeniería · Semestre 2027-1 · Grupo 5",
                  "Repositorio: https://github.com/mredgar9/visualizador-de-modelos-3D",
-                 "Contacto: joseeduardo.unam.1312@gmail.com · Teléfono: 5519758790",
+                 "Contacto José Eduardo: joseeduardo.unam.1312@gmail.com · Teléfono: 5519758790",
+                 "Contacto Edgar Mendoza: edgar.mendoza@ingenieria.unam.edu",
+                 "Correo alternativo Edgar Mendoza: mredgar@comunidad.unam.mx",
                  "Licencias: Python, NumPy y Pygame. Consulta sus licencias en sus sitios oficiales.",
                  "La aplicación procesa los modelos localmente y no recopila datos personales.",
                  "La IA no se utiliza durante el funcionamiento de la aplicación."]

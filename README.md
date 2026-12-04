@@ -124,9 +124,16 @@ El proyecto se distribuye como código fuente en GitHub. No hay instalador, publ
 
 Se utilizaron herramientas de IA como apoyo al desarrollo y a la documentación. Las funciones del programa no usan IA, no envían modelos ni datos a proveedores externos y no tienen costos de uso de IA. El código y las instrucciones deben revisarse y probarse en el equipo donde se vaya a presentar.
 
+## Contacto y soporte
+
+- Jose Eduardo Martinez Garcia: [joseeduardo.unam.1312@gmail.com](mailto:joseeduardo.unam.1312@gmail.com)
+- Edgar Mendoza Rebollar: [edgar.mendoza@ingenieria.unam.edu](mailto:edgar.mendoza@ingenieria.unam.edu)
+- Correo alternativo de Edgar: [mredgar@comunidad.unam.mx](mailto:mredgar@comunidad.unam.mx)
+- Teléfono: 5519758790
+
 ## Seguridad, privacidad y licencias
 
-El programa carga y procesa localmente los archivos OBJ seleccionados. No solicita cuentas, no recopila datos personales ni realiza transmisiones de red durante su uso normal. El correo y el teléfono que aparecen en la pantalla informativa son datos de contacto publicados por el equipo del proyecto.
+El programa carga y procesa localmente los archivos OBJ seleccionados. No solicita cuentas, no recopila datos personales ni realiza transmisiones de red durante su uso normal. Los correos y el teléfono publicados en la pantalla informativa son datos de contacto proporcionados por el equipo del proyecto.
 
 Las dependencias declaradas son NumPy y Pygame. La fuente Minecraftia tiene sus propios créditos y condiciones, incluidos en `assets/fonts/`. Revisa los términos de cada dependencia y fuente antes de redistribuir el proyecto. No se incluyen términos de servicio ni una política legal formal para distribución comercial.
 

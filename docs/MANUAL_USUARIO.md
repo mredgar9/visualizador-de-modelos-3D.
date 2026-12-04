@@ -84,5 +84,7 @@ Activa el entorno virtual y repite `pip install -r requirements.txt`. Usa el int
 ### Soporte
 
 Repositorio: [github.com/mredgar9/visualizador-de-modelos-3D](https://github.com/mredgar9/visualizador-de-modelos-3D)  
-Correo: joseeduardo.unam.1312@gmail.com  
+Jose Eduardo Martinez Garcia: joseeduardo.unam.1312@gmail.com  
+Edgar Mendoza Rebollar: edgar.mendoza@ingenieria.unam.edu  
+Correo alternativo de Edgar: mredgar@comunidad.unam.mx  
 Teléfono: 5519758790
